@@ -2,7 +2,7 @@
 ;;;; device as the board's SD card is: the volume opens, takes files and directories, and
 ;;;; reads back after a reopen.  test/run-fat32-format.sh then has mtools (and fsck.fat,
 ;;;; where it is installed) read the image cold.
-;;;;   sbcl --script test/fat32-format-test.lisp IMAGE BYTES
+;;;;   $LISP --script test/fat32-format-test.lisp IMAGE BYTES
 (require :asdf)
 (load (merge-pathnames "../lib/fat32.lisp" *load-truename*))
 (in-package #:fs-fat)

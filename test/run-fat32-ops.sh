@@ -17,7 +17,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 SEEDS=${1:-3}
 FIRST=${2:-1}
 COUNT=${3:-200}
@@ -44,7 +44,7 @@ cat > "$WORK/run.lisp" <<EOF
 (load "$ROOT/test/fat32-ops.lisp")
 EOF
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out"
 if [ -n "${KEEP:-}" ]; then
@@ -54,5 +54,5 @@ fi
 if [ "$rc" -eq 0 ] && echo "$out" | grep -q '^FAT32-OPS PASS'; then
   exit 0
 fi
-echo "FAT32-OPS did not pass (sbcl exit $rc)" >&2
+echo "FAT32-OPS did not pass ($LISP exit $rc)" >&2
 exit 1

@@ -12,7 +12,7 @@
 # A seed fixes everything: tree, cluster size, deletions, and every fuzz case.
 # Re-running with the same arguments reproduces the same run.
 #
-# Host-side only: this script and the SBCL invocation.  The oracle itself is
+# Host-side only: this script and the $LISP invocation.  The oracle itself is
 # test/fat32-oracle.lisp, which is portable CL apart from its one host-run seam.
 #
 # Exit status 0 only if the run prints FAT32-ORACLE PASS.
@@ -20,7 +20,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 SEEDS=${1:-3}
 FIRST=${2:-1}
 CASES=${3:-200}
@@ -46,7 +46,7 @@ cat > "$WORK/run.lisp" <<EOF
 (load "$ROOT/test/fat32-oracle.lisp")
 EOF
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out"
 if [ -n "${KEEP:-}" ]; then
@@ -56,5 +56,5 @@ fi
 if [ "$rc" -eq 0 ] && echo "$out" | grep -q '^FAT32-ORACLE PASS'; then
   exit 0
 fi
-echo "FAT32-ORACLE did not pass (sbcl exit $rc)" >&2
+echo "FAT32-ORACLE did not pass ($LISP exit $rc)" >&2
 exit 1

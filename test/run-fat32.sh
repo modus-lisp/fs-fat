@@ -11,7 +11,7 @@
 # gone.txt is copied in and then deleted from the image, so it must not appear.
 #
 # The test itself (test/fat32-test.lisp) is portable CL.  This runner is
-# host-side and uses SBCL to run it; the inputs reach the test as defvars in a
+# host-side and uses $LISP to run it; the inputs reach the test as defvars in a
 # generated wrapper file.
 #
 # Exit status 0 only if both volumes report FAT32-TEST PASS.
@@ -19,7 +19,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 MKFS=${MKFS:-/sbin/mkfs.vfat}
 export MTOOLS_SKIP_CHECK=1
 
@@ -61,14 +61,14 @@ run_case() {   # $1 label   $2 volume size in KiB   $3 sectors per cluster
 (defvar *fat-src* "$SRC")
 (load "$ROOT/test/fat32-test.lisp")
 EOF
-  out=$("$SBCL" --script "$WORK/run-$1.lisp" 2>&1)
+  out=$("$LISP" --script "$WORK/run-$1.lisp" 2>&1)
   rc=$?
   echo "== $1 ($3 sectors/cluster, $2 KiB) =="
   echo "$out"
   if [ "$rc" -eq 0 ] && echo "$out" | grep -q '^FAT32-TEST PASS'; then
     echo "$1: PASS"
   else
-    echo "$1: FAIL (sbcl exit $rc)"
+    echo "$1: FAIL ($LISP exit $rc)"
     overall=1
   fi
 }

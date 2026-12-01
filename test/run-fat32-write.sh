@@ -13,7 +13,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 MKFS=${MKFS:-/sbin/mkfs.vfat}
 FSCK=${FSCK:-/sbin/fsck.fat}
 SIZE=${1:-40960}
@@ -38,10 +38,10 @@ cat > "$WORK/run.lisp" <<EOF2
 (load "$ROOT/test/fat32-write-test.lisp")
 EOF2
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;" | tail -15
-[ "$rc" -eq 0 ] || { echo "write workload failed (sbcl exit $rc)"; exit 1; }
+[ "$rc" -eq 0 ] || { echo "write workload failed ($LISP exit $rc)"; exit 1; }
 
 fail=0
 "$FSCK" -n "$IMG" || fail=1

@@ -11,7 +11,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 TRIALS=${1:-2}
 
 WORK=$(mktemp -d) || exit 1
@@ -26,11 +26,11 @@ cat > "$WORK/run.lisp" <<EOF2
 (load "$ROOT/test/exfat-crash.lisp")
 EOF2
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;"
 if [ "$rc" -eq 0 ] && echo "$out" | grep -q '^EXFAT-CRASH PASS'; then
   exit 0
 fi
-echo "EXFAT-CRASH did not pass (sbcl exit $rc)" >&2
+echo "EXFAT-CRASH did not pass ($LISP exit $rc)" >&2
 exit 1

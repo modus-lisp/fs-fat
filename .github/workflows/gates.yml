@@ -1,0 +1,37 @@
+name: gates
+on: [push, pull_request]
+
+# ONE PLATFORM ON PURPOSE — portable Common Lisp, no FFI, no platform calls.  The
+# repos that genuinely differ per platform say so in their own workflows.
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    # A hang is a failure, not a 6-hour run.
+    timeout-minutes: 15
+    # The Lisp every step and every bin/ command runs on.
+    env:
+      LISP: sbcl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fs-fat
+          submodules: recursive
+
+      # NO SIBLING CHECKOUTS AND NO QUICKLISP: fs-fat.asd depends on nothing but the
+      # standard library, so there is nothing to fetch.  When the .asd gains a
+      # dependency, add the steps cl-nostr's gates.yml has -- sibling checkouts (the
+      # TRANSITIVE set of org repos) and Quicklisp with retries -- or the failure is
+      # "Component X not found", which reads like a broken build rather than a missing
+      # line here.
+
+      - name: Install SBCL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sbcl
+
+      # The offline suite only.  The test/run-*.sh oracles need mkfs.vfat, mtools,
+      # fsck.fat and exfatprogs (and run-volume-samples.sh the network), and take
+      # minutes; they are run by hand.
+      - name: Tests
+        working-directory: fs-fat
+        run: bin/test
+
+      # No Command step: fs-fat is a library, and bin/ holds no command but bin/test.

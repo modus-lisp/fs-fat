@@ -37,7 +37,7 @@ cat > "$W/t.lisp" <<LISP
     (close s)
     (sb-ext:exit :code bad)))
 LISP
-sbcl --noinform --non-interactive --load "$W/t.lisp" >/dev/null 2>&1 || { echo "FAIL: the library run (or a short/long write that did not fail)"; exit 1; }
+"${LISP:-sbcl}" --noinform --non-interactive --load "$W/t.lisp" >/dev/null 2>&1 || { echo "FAIL: the library run (or a short/long write that did not fail)"; exit 1; }
 mcopy -o -i "$W/img" ::/boot/big.bin "$W/out.bin" && cmp -s "$W/data.bin" "$W/out.bin" || { echo "FAIL: big.bin differs"; exit 1; }
 mcopy -o -i "$W/img" ::/boot/small.txt "$W/small" && [ "$(wc -c < "$W/small")" = 5000 ] && [ "$(tr -d A < "$W/small" | wc -c)" = 0 ] || { echo "FAIL: small.txt"; exit 1; }
 /sbin/fsck.fat -n "$W/img" >/dev/null || { echo "FAIL: fsck.fat"; exit 1; }

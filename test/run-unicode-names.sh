@@ -7,7 +7,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 MKFS=${MKFS:-/sbin/mkfs.vfat}
 FSCK=${FSCK:-/sbin/fsck.fat}
 export MTOOLS_SKIP_CHECK=1
@@ -39,10 +39,10 @@ cat > "$WORK/run.lisp" <<EOF2
 (load "$ROOT/test/unicode-names-test.lisp")
 EOF2
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;"
-[ "$rc" -eq 0 ] || { echo "UNICODE-NAMES run failed (sbcl exit $rc)"; exit 1; }
+[ "$rc" -eq 0 ] || { echo "UNICODE-NAMES run failed ($LISP exit $rc)"; exit 1; }
 echo "$out" | grep -q '^UNICODE-NAMES PASS' || exit 1
 
 "$FSCK" -n "$IMG" >/dev/null 2>&1 || { echo "fsck.fat -n REJECTED the image"; exit 1; }

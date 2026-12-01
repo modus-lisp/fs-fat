@@ -8,7 +8,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 MKFS=${MKFS_EXFAT:-mkfs.exfat}
 FSCK=${FSCK_EXFAT:-fsck.exfat}
 SIZE=${1:-64M}
@@ -28,10 +28,10 @@ cat > "$WORK/run.lisp" <<EOF2
 (load "$ROOT/test/exfat-write-test.lisp")
 EOF2
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;" | tail -15
-[ "$rc" -eq 0 ] || { echo "write workload failed (sbcl exit $rc)"; exit 1; }
+[ "$rc" -eq 0 ] || { echo "write workload failed ($LISP exit $rc)"; exit 1; }
 
 "$FSCK" -n "$IMG" || { echo "fsck.exfat -n REJECTED the image"; exit 1; }
 echo "$out" | grep -q "^EXFAT-WRITE-TEST PASS" || { echo "EXFAT-WRITE-TEST FAIL"; exit 1; }

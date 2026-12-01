@@ -1,0 +1,23 @@
+":" ; exec "${LISP:-sbcl}" --script "$0" "$@"
+;;;; bin/test — fs-fat's tests, offline: UTF-16 names, and FAT32 and FAT12 volumes this
+;;;; library formats, written through it and read back cold.  No host tools; the
+;;;; test/run-*.sh oracles (mkfs.vfat, mtools, fsck.fat, exfatprogs) are run by hand.
+;;;; Exits 0 only if every check passed.  `bin/test --help'.
+
+(require :asdf)
+(when (intersection (uiop:command-line-arguments) '("-h" "--help") :test #'string=)
+  (format t "usage: bin/test~%~%Run fs-fat's offline test suite.  No host tools, no network.~%~%~
+             environment:~%  LISP   the Lisp to run on (default: sbcl)~%")
+  (uiop:quit 0))
+
+(let* ((repo (uiop:pathname-parent-directory-pathname (uiop:pathname-directory-pathname *load-truename*)))
+       (ql (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+  (unless (or (find-package "QL") (not (probe-file ql))) (load ql))
+  (asdf:initialize-source-registry
+   `(:source-registry (:tree ,(uiop:pathname-parent-directory-pathname repo))
+                      (:exclude "vendor" "deps" ".claude" ".git") :inherit-configuration)))
+
+(uiop:quit (handler-case (progn (handler-bind ((warning #'muffle-warning))
+                                  (asdf:test-system "fs-fat"))
+                                (format t "~&fs-fat: every test passed~%") 0)
+             (error (e) (format t "~&fs-fat: FAILED: ~a~%" e) 1)))

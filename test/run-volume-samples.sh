@@ -6,13 +6,13 @@
 #
 #   test/run-volume-samples.sh
 #
-# Needs: curl, dpkg-deb, xz, dd, sbcl, mtools, fsck.fat, and fsck.exfat (exfatprogs;
+# Needs: curl, dpkg-deb, xz, dd, $LISP, mtools, fsck.fat, and fsck.exfat (exfatprogs;
 # FSCK_EXFAT, or on PATH).
 
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 FSCK=${FSCK:-/sbin/fsck.fat}
 FSCK_EX=${FSCK_EXFAT:-fsck.exfat}
 MTOOLS_BASE=https://deb.debian.org/debian/pool/main/f/forensics-samples
@@ -66,7 +66,7 @@ cat > "$WORK/run.lisp" <<EOF2
 (defvar *vs-export* "$EXPORT")
 (load "$ROOT/test/volume-samples-test.lisp")
 EOF2
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;"
 [ "$rc" -eq 0 ] && echo "$out" | grep -q '^VOLUME-SAMPLES PASS' || fail=1

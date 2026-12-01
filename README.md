@@ -59,7 +59,8 @@ operation leaves either the old or the new state, with at most leaked clusters
 
 ## Scope
 
-- **FAT32 only.** FAT12 and FAT16 are not supported.
+- **FAT12, FAT16, FAT32.** `fat32-format` makes FAT32 volumes and `fat-format-floppy`
+  FAT12 floppies; FAT16 volumes are read and written but not made.
 - **Long names.** FAT long names are read and written as UTF-16, including
   surrogate pairs, and up to 255 units. Lookup folds case through the default
   up-case table.
@@ -77,8 +78,21 @@ with `load`, or through ASDF (`fs-fat.asd`), which loads `lib/fat32.lisp` before
 
 ## Tests
 
-The tests in `test/` check the libraries against real tools. They run in user mode,
-and they need the tools on `PATH`, or named by environment variables:
+```sh
+bin/test
+# fs-fat: every test passed
+```
+
+`bin/test` runs `(asdf:test-system "fs-fat")`, which is `test/offline-test.lisp`: UTF-16
+names, and FAT32 and FAT12 volumes this library formats (in memory, and through a block
+device over a sparse file), written through it and read back cold. It needs no host
+tools, takes a couple of seconds, and exits 0 only if every check passes. It is a Lisp
+file that runs on `$LISP` (default `sbcl`): `LISP=modus bin/test`. There is no exFAT
+formatter, so the exFAT checks are all in the oracles below.
+
+The oracles in `test/` check the libraries against real tools, so they stay out of
+`bin/test` and are run by hand. They run in user mode on `$LISP` (default `sbcl`), and
+they need the tools on `PATH`, or named by environment variables:
 
 | Runner | Checks | Needs |
 |---|---|---|
@@ -91,6 +105,9 @@ and they need the tools on `PATH`, or named by environment variables:
 | `test/run-exfat-ops.sh` | random operations, checked by model and `fsck.exfat -n` | the above |
 | `test/run-exfat-crash.sh` | crash sequences on exFAT | the above |
 | `test/run-unicode-names.sh` | name handling across FAT and exFAT | `mtools`, the exFAT tools for the exFAT half |
+| `test/run-fat12.sh` | FAT12 and FAT16 against the tools | `mkfs.vfat`, `fsck.fat`, `mtools` |
+| `test/run-fat32-format.sh` | `fat32-format` on a 2 GiB sparse image, read cold by the tools | `mtools`, `fsck.fat` if installed |
+| `test/run-fat32-stream.sh`, `test/run-fat32-streamio.sh` | 21 MB files written in pieces, and byte-range reads | `mkfs.vfat`, `fsck.fat`, `mtools` |
 | `test/run-volume-samples.sh` | reads two volumes made by other tools (Debian forensics samples) | network, `curl`, `xz`, `dpkg-deb`, the exFAT tools |
 
 The exFAT tools are `mkfs.exfat` and `fsck.exfat` from exfatprogs. The `test/`

@@ -72,7 +72,7 @@ cat > "$W/t.lisp" <<LISP
     (close s)
     (sb-ext:exit :code *bad*)))
 LISP
-out=$(sbcl --noinform --non-interactive --load "$W/t.lisp" 2>&1); rc=$?; printf "%s\n" "$out" | grep -i "fail\|error" | head -5
+out=$("${LISP:-sbcl}" --noinform --non-interactive --load "$W/t.lisp" 2>&1); rc=$?; printf "%s\n" "$out" | grep -i "fail\|error" | head -5
 [ "$rc" = 0 ] || { echo "FAIL: the library run ($rc)"; exit 1; }
 mcopy -o -i "$W/img" ::/p/big.bin "$W/out.bin" && cmp -s "$W/data.bin" "$W/out.bin" || { echo "FAIL: big.bin differs"; exit 1; }
 mcopy -o -i "$W/img" ::/p/small.txt "$W/small" && [ "$(wc -c < "$W/small")" = 5000 ] && [ "$(tr -d A < "$W/small" | wc -c)" = 0 ] || { echo "FAIL: small.txt"; exit 1; }

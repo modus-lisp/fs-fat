@@ -9,7 +9,7 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-SBCL=${SBCL:-sbcl}
+LISP=${LISP:-sbcl}
 SEEDS=${1:-3}
 FIRST=${2:-1}
 COUNT=${3:-200}
@@ -30,11 +30,11 @@ cat > "$WORK/run.lisp" <<EOF2
 (load "$ROOT/test/exfat-ops.lisp")
 EOF2
 
-out=$("$SBCL" --script "$WORK/run.lisp" 2>&1)
+out=$("$LISP" --script "$WORK/run.lisp" 2>&1)
 rc=$?
 echo "$out" | grep -v "^;"
 if [ "$rc" -eq 0 ] && echo "$out" | grep -q '^EXFAT-OPS PASS'; then
   exit 0
 fi
-echo "EXFAT-OPS did not pass (sbcl exit $rc)" >&2
+echo "EXFAT-OPS did not pass ($LISP exit $rc)" >&2
 exit 1
